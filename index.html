@@ -149,15 +149,56 @@ label{font-size:12px;font-weight:700;color:var(--ink-soft);display:block;margin:
 .goal-card .rw{font-family:var(--disp);font-weight:800;font-size:15px;color:#9A6B00}
 .goal-card .tt{font-size:12px;color:#B07800;font-weight:700}
 .chart-wrap{overflow-x:auto}
-/* ---------- chat ---------- */
-.chat-log{display:flex;flex-direction:column;gap:10px;min-height:200px;max-height:52vh;overflow-y:auto;padding:4px 0}
-.msg{max-width:82%;padding:10px 13px;border-radius:16px;font-size:14px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+/* ---------- chat (v32: LINE風の単一スクロール画面) ---------- */
+body.mode-ai{overflow:hidden}
+body.mode-ai #shell{height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden;
+  padding-bottom:calc(62px + env(safe-area-inset-bottom))}
+body.mode-ai .sky{padding:10px 14px 12px;border-radius:0 0 20px 20px;flex:0 0 auto}
+body.mode-ai .sky h1{font-size:17px}
+body.mode-ai .sky .sub{display:none}
+body.mode-ai .profile-row{margin-top:8px;gap:8px}
+body.mode-ai .pf{padding:5px 8px;font-size:13px;border-radius:12px}
+body.mode-ai .pf .em{font-size:18px}
+body.mode-ai main{flex:1;min-height:0;display:flex;flex-direction:column;padding:8px 10px 6px;overflow:hidden}
+body.mode-ai #fab-wrap{bottom:auto;top:10px;padding:0 12px}
+body.mode-ai .fab{padding:7px 12px;font-size:12px}
+.chat-shell{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--card);
+  border-radius:var(--r);box-shadow:0 2px 10px rgba(43,58,85,.06);overflow:hidden}
+.chat-head{display:flex;align-items:center;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line);flex:0 0 auto;background:#fff}
+.chat-head .ch-ttl{font-family:var(--disp);font-weight:800;font-size:14px;flex:1;min-width:0;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-head .ch-mdl{display:inline-block;font-family:var(--body);font-size:10px;font-weight:700;
+  color:var(--blue-d);background:var(--sky-bg);padding:2px 7px;border-radius:999px;margin-left:4px;vertical-align:middle}
+.chat-head .ch-act{border:1.5px solid var(--line);background:#fff;color:var(--blue-d);border-radius:10px;
+  padding:5px 8px;font-size:11px;font-weight:700;cursor:pointer;flex:0 0 auto;white-space:nowrap}
+.chat-head .ch-act:active{background:#EEF4FA}
+.chat-log-wrap{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;background:#F6FAFE}
+.chat-log{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;overflow-y:auto;
+  padding:12px;scroll-behavior:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.chat-jump{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);border:none;border-radius:999px;
+  background:var(--blue-d);color:#fff;padding:7px 14px;font-family:var(--disp);font-weight:700;font-size:12px;
+  box-shadow:0 4px 12px rgba(47,111,176,.35);cursor:pointer;z-index:10;display:none}
+.chat-jump.show{display:inline-flex;align-items:center;gap:4px}
+.msg{max-width:85%;padding:10px 13px;border-radius:16px;font-size:14px;line-height:1.65;white-space:pre-wrap;word-break:break-word}
 .msg.me{align-self:flex-end;background:var(--blue);color:#fff;border-bottom-right-radius:4px}
-.msg.ai{align-self:flex-start;background:#fff;border:2px solid var(--line);border-bottom-left-radius:4px}
+.msg.ai{align-self:flex-start;background:#fff;border:1.5px solid var(--line);border-bottom-left-radius:4px;box-shadow:0 1px 4px rgba(43,58,85,.04)}
+.msg.ai.err{background:#FFF6F6;border-color:#F2B8B8;color:#7A2424}
 .msg.ai .who{font-size:10px;font-weight:700;color:var(--blue-d);margin-bottom:2px}
-.chat-input{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.chat-input textarea{flex:1 1 100%;resize:none;height:96px;font-size:16px}
-.chat-input .send-btn{flex:1;min-height:46px;border:none;border-radius:14px;background:var(--blue);color:#fff;font-family:var(--disp);font-weight:800;font-size:15px;cursor:pointer}
+.msg.ai.err .who{color:#B04040}
+.msg .retry-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.msg .retry-btn{border:1.5px solid #D88;background:#fff;color:#902828;border-radius:10px;padding:6px 10px;
+  font-family:var(--disp);font-weight:700;font-size:12px;cursor:pointer}
+.msg .retry-btn.alt{border-color:var(--blue);color:var(--blue-d)}
+.typing-dots{display:inline-flex;gap:4px;align-items:center;padding:4px 2px}
+.typing-dots i{width:7px;height:7px;border-radius:50%;background:var(--blue);opacity:.35;animation:tdot 1.1s infinite ease-in-out}
+.typing-dots i:nth-child(2){animation-delay:.18s}
+.typing-dots i:nth-child(3){animation-delay:.36s}
+@keyframes tdot{0%,80%,100%{opacity:.3;transform:scale(.85)}40%{opacity:1;transform:scale(1.1)}}
+.chat-dock{flex:0 0 auto;background:#fff;border-top:1px solid var(--line);padding:6px 10px 8px}
+.chat-input{display:flex;align-items:flex-end;gap:6px;margin-top:6px}
+.chat-input textarea{flex:1;min-width:0;resize:none;min-height:44px;max-height:110px;font-size:15px;padding:9px 11px;line-height:1.45}
+.chat-input .send-btn{flex:0 0 auto;min-height:44px;padding:0 14px;border:none;border-radius:14px;background:var(--blue);color:#fff;font-family:var(--disp);font-weight:800;font-size:14px;cursor:pointer}
+.chat-input .send-btn:disabled{opacity:.45;cursor:default}
 .typing{font-size:12px;color:var(--ink-soft)}
 .day-sep{display:flex;align-items:center;gap:8px;margin:2px 0}
 .day-sep::before,.day-sep::after{content:"";flex:1;height:1px;background:var(--line)}
@@ -265,10 +306,12 @@ body.has-fab #shell{padding-bottom:124px} /* FABが最後のカードに かぶ�
 .won-ticket{background:linear-gradient(90deg,#FFF6E3,#FFEFD0);border:2px dashed var(--gold);border-radius:14px;padding:10px 12px;margin-bottom:8px;font-weight:700;font-size:14px;display:flex;justify-content:space-between;align-items:center}
 .won-ticket button{border:none;background:var(--green);color:#fff;border-radius:10px;padding:6px 12px;font-family:var(--disp);font-weight:700;cursor:pointer;font-size:12px}
 /* ---------- chat photo / quick ---------- */
-.chat-quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.qchip{border:2px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font-family:var(--disp);font-weight:700;font-size:12px;color:var(--blue-d);cursor:pointer}
+.chat-quick{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;padding-bottom:2px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.chat-quick::-webkit-scrollbar{display:none}
+.qchip{flex:0 0 auto;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;font-family:var(--disp);font-weight:700;font-size:11.5px;color:var(--blue-d);cursor:pointer;white-space:nowrap}
 .qchip:active{transform:scale(.96)}
-.attach-btn{flex:0 0 auto;width:46px;min-height:46px;border:2px solid var(--line);background:#fff;border-radius:14px;font-size:20px;cursor:pointer}
+.qchip:disabled{opacity:.45;cursor:default}
+.attach-btn{flex:0 0 auto;width:40px;min-height:44px;border:1.5px solid var(--line);background:#fff;border-radius:12px;font-size:18px;cursor:pointer}
 .attach-btn:active{background:#EEF4FA}
 .attach-btn.rec{background:#FBE1E1;border-color:var(--danger);animation:pulse 1s ease infinite}
 @keyframes pulse{50%{opacity:.6}}
@@ -300,7 +343,7 @@ body.has-fab #shell{padding-bottom:124px} /* FABが最後のカードに かぶ�
    データはこの端末の中だけに保存されます（localStorage / IndexedDB）
    ============================================================ */
 /* ---------- マスタ ---------- */
-const APP_VER='v31'; // せってい表示とフィードバックの共通バージョン。sw.js の CACHE と同時に上げること
+const APP_VER='v32'; // せってい表示とフィードバックの共通バージョン。sw.js の CACHE と同時に上げること
 /* 汎用サンプル(配布用)。既存端末の保存済みデータは上書きされない */
 const DEFAULT_BASES=[
  {id:'lib',name:'としょかん',em:'📚'},
@@ -328,6 +371,78 @@ const QUICKS=[
  {id:'check',label:'✅答え合わせして',text:'わたしが解いた内容が合っているか答え合わせして。まちがいがあれば、どこが惜しいか教えて。'},
  {id:'explain',label:'📖解説して',text:'この問題の解き方を、さいごまでやさしく解説して。'},
 ];
+/* ---------- 🤖 AIモデルと「かんがえる深さ」(v32) ----------
+   モデル名・深さが空/未知のときは必ずここの既定値に解決してからAPIに渡す(review-core: 空文字フォールバック禁止)。
+   levels = そのモデルが受け付ける thinkingLevel。2026-12時点の Gemini API ドキュメントより */
+const AI_DEFAULT_MODEL='gemini-helium';
+const AI_FALLBACK_MODEL='gemini-4-hydrogen'; // 回数上限などのとき「もういちど」で使う代わりのモデル
+const AI_MODELS=[
+ {id:'gemini-helium',    name:'Gemini Helium',  note:'おすすめ・無料枠あり・速くてかしこい', levels:['minimal','low','medium','high','xhigh']},
+ {id:'gemini-4-hydrogen',name:'Gemini Hydrogen',note:'無料枠あり・Heliumの予備に',         levels:['low','medium','high','xhigh']},
+ {id:'gemini-4-neon',    name:'Gemini Neon',    note:'有料キーのみ・より深く考える',         levels:['low','medium','high','xhigh']},
+ {id:'gemini-4-carbon',  name:'Gemini Carbon',  note:'有料キーのみ・最上位',                 levels:['low','medium','high']},
+];
+const AI_EFFORTS=[ // 表示順。auto=thinkingLevelを送らない(モデルの既定にまかせる)
+ {id:'auto',   label:'おまかせ',  hint:'モデルの既定'},
+ {id:'minimal',label:'さいそく',  hint:'ほぼ考えない'},
+ {id:'low',    label:'はやい',    hint:'low'},
+ {id:'medium', label:'ふつう',    hint:'medium'},
+ {id:'high',   label:'じっくり',  hint:'high'},
+ {id:'xhigh',  label:'とことん',  hint:'xhigh・時間がかかる'},
+];
+const AI_DEFAULTS={model:AI_DEFAULT_MODEL,chatEffort:'medium',reportEffort:'high'};
+const AI_OBSOLETE=['','gemini-2.5-flash','gemini-3.5-flash']; // 提供終了/一覧から消えたモデル名→既定へ移行
+function aiModelInfo(id){return AI_MODELS.find(m=>m.id===id)||null;}
+function aiModelLabel(id){const m=aiModelInfo(id);return m?m.name:id;}
+/* そのモデルで選べる深さ。未知のモデル(問い合わせ/手入力)は共通の low/medium/high に限る */
+function aiLevelsFor(model){const m=aiModelInfo(model);return ['auto'].concat(m?m.levels:['low','medium','high']);}
+/* 選べない深さが入っていたら、いちばん近い段に丸める(例: Carbon×xhigh→high, Neon×minimal→low) */
+function aiClampEffort(model,eff){const ok=aiLevelsFor(model);
+ if(ok.indexOf(eff)>=0)return eff;
+ const order=['minimal','low','medium','high','xhigh'];let i=order.indexOf(eff);if(i<0)return 'auto';
+ for(let d=1;d<order.length;d++){if(ok.indexOf(order[i+d])>=0)return order[i+d];if(ok.indexOf(order[i-d])>=0)return order[i-d];}
+ return 'auto';}
+function aiCfg(){const a=(S&&S.ai)||{};
+ const model=String(a.model||'').trim()||AI_DEFAULT_MODEL;
+ return {model,chatEffort:aiClampEffort(model,a.chatEffort||AI_DEFAULTS.chatEffort),
+  reportEffort:aiClampEffort(model,a.reportEffort||AI_DEFAULTS.reportEffort)};}
+/* Gemini 呼び出しの共通口。成功でも失敗でも同じ形で返す(呼び出し側で原因を切り分けられるように)
+   ・思考パーツ(thought:true)は本文に混ぜない
+   ・maxOutputTokens には思考トークンも数えられるため、切れたら truncated を立てる */
+async function geminiCall(opt){
+ const model=String(opt.model||'').trim()||aiCfg().model;
+ const eff=aiClampEffort(model,opt.effort||'auto');
+ const gc={maxOutputTokens:opt.maxTokens||8192};
+ if(eff!=='auto')gc.thinkingConfig={thinkingLevel:eff};
+ const body={contents:opt.contents,generationConfig:gc};
+ if(opt.system)body.systemInstruction={parts:[{text:opt.system}]};
+ const t0=Date.now();
+ let res,dj;
+ try{res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+
+   encodeURIComponent(model)+':generateContent?key='+encodeURIComponent(S.gemini.key||''),{
+   method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});}
+ catch(e){return {ok:false,kind:'net',status:0,model,ms:Date.now()-t0,msg:String(e&&e.message||e)};}
+ try{dj=await res.json();}catch(e){dj=null;}
+ const ms=Date.now()-t0;
+ if(!res.ok||!dj||dj.error){const er=(dj&&dj.error)||{};
+  return {ok:false,kind:'api',status:res.status||er.code||0,model,ms,msg:String(er.message||('HTTP '+res.status)).slice(0,600),reason:er.status||''};}
+ const cand=(dj.candidates||[])[0]||{};
+ const text=((cand.content&&cand.content.parts)||[]).filter(x=>x&&!x.thought&&typeof x.text==='string').map(x=>x.text).join('').trim();
+ const truncated=cand.finishReason==='MAX_TOKENS';
+ if(!text)return {ok:false,kind:'empty',status:res.status,model,ms,msg:'へんじが空でした(finishReason: '+(cand.finishReason||'なし')+')',truncated};
+ return {ok:true,text,model,ms,truncated};}
+/* エラーの「原因の候補」を、保護者が読める言葉にする */
+function aiErrHint(r){if(!r||r.ok)return '';
+ if(r.kind==='net')return 'インターネットにつながっていないみたい。でんぱのあるところで ためしてね。';
+ if(r.status===429)return '今日(またはこの1分)に使える回数の上限に来たみたい。少し待つか、べつのモデルでためしてね。';
+ if(r.status===400&&/API key|API_KEY/i.test(r.msg))return 'APIキーが正しくないみたい。パパ・ママモードでキーを見直してね。';
+ if(r.status===400&&/thinking/i.test(r.msg))return 'このモデルは この「かんがえる深さ」に対応していないみたい。深さを「おまかせ」にしてね。';
+ if(r.status===400)return 'リクエストの形をGoogleが受け付けなかったみたい。モデルや深さの設定を見直してね。';
+ if(r.status===401||r.status===403)return 'このキーでは このモデルが使えないみたい(Neon・Carbonは有料のキーが必要)。';
+ if(r.status===404)return 'モデル名が見つからないみたい。パパ・ママモードで「使えるモデルを問い合わせる」をためしてね。';
+ if(r.status>=500)return 'Google側が混み合っているみたい。少し待ってから ためしてね。';
+ if(r.kind==='empty')return 'へんじが空でした。もういちど ためしてね。';
+ return '';}
 
 /* ---------- 状態 ---------- */
 function mkProfile(name,em,grade){return{
@@ -371,7 +486,9 @@ function flushInlineImages(){if(!_imgQueue.length)return;
 const DEFAULT_STATE={
 v:SCHEMA_V, tab:'home', currentProfile:'sora', parentPin:null,
  bases:JSON.parse(JSON.stringify(DEFAULT_BASES)),
- gemini:{key:'',model:'gemini-3.5-flash'}, // ※Googleの現行モデル名。エラーになる場合は最新のモデル名に変更してください
+ gemini:{key:'',model:AI_DEFAULT_MODEL}, // 端末ローカル(キーは同期しない)。model は旧版との互換のために残す。v32以降の実際の設定は ai.model
+ /* v32: AIのモデルと「かんがえる深さ」。かぞく同期にのる(パパ・ママの端末で1回変えれば子どもの端末にも届く) */
+ ai:{model:AI_DEFAULT_MODEL,chatEffort:'medium',reportEffort:'high'}, aiMt:0,
  profiles:{ sora:mkProfile('そら','🌸','小5'), fuka:mkProfile('ふう','🍃','小3') },
  activeSession:null,
  deleted:{}, basesMt:0, pinMt:0, /* v13: マージ用(きち・プロフィール削除の墓標 / bases・親PINの更新時刻) */
@@ -439,7 +556,17 @@ function migrate(st){
  if(st.planRemindMt==null)st.planRemindMt=0;
  if(!Array.isArray(st.bases)||!st.bases.length)st.bases=JSON.parse(JSON.stringify(DEFAULT_BASES));
  if(!st.currentProfile||!st.profiles[st.currentProfile])st.currentProfile=Object.keys(st.profiles)[0];
- if(st.gemini&&(!st.gemini.model||st.gemini.model==='gemini-2.5-flash'))st.gemini.model='gemini-3.5-flash';
+ if(!st.gemini||typeof st.gemini!=='object')st.gemini={key:'',model:AI_DEFAULT_MODEL};
+ if(AI_OBSOLETE.indexOf(String(st.gemini.model||'').trim())>=0)st.gemini.model=AI_DEFAULT_MODEL;
+ /* v32: ai設定。初回(aiMt===0かつ既定値のまま)は、この端末で手入力されていたモデル(古い名前以外)を引きつぐ */
+ if(!st.ai||typeof st.ai!=='object')st.ai={model:st.gemini.model||AI_DEFAULT_MODEL,chatEffort:AI_DEFAULTS.chatEffort,reportEffort:AI_DEFAULTS.reportEffort};
+ if(st.aiMt==null)st.aiMt=0;
+ st.ai.model=String(st.ai.model||'').trim().slice(0,80);
+ if(AI_OBSOLETE.indexOf(st.ai.model)>=0)st.ai.model=AI_DEFAULT_MODEL;
+ if(!st.aiMt&&st.ai.model===AI_DEFAULT_MODEL&&st.gemini.model&&AI_OBSOLETE.indexOf(st.gemini.model)<0&&st.gemini.model!==AI_DEFAULT_MODEL){
+  st.ai.model=String(st.gemini.model).trim().slice(0,80);
+ }
+ ['chatEffort','reportEffort'].forEach(k=>{st.ai[k]=aiClampEffort(st.ai.model,String(st.ai[k]||AI_DEFAULTS[k]));});
  st.v=SCHEMA_V;
 }
 function save(){
@@ -619,6 +746,7 @@ function themeShopHTML(p){
 const NAV=[['home','🏠','きち'],['rec','🌱','きろく'],['goal','🏆','もくひょう'],['ai','🤖','AI相棒'],['set','⚙️','せってい']];
 function render(){
  applyTheme(); /* メンバーごとのテーマ(起動時・プロフィール切替時もここで反映) */
+ document.body.classList.toggle('mode-ai',S.tab==='ai');
  renderHeader();renderNav();renderFab();
  const app=$('#app');
  if(S.activeSession&&S.tab==='home'){app.innerHTML=timerHTML();
@@ -627,7 +755,7 @@ function render(){
  if(S.tab==='home')app.innerHTML=homeHTML();
  else if(S.tab==='rec'){app.innerHTML=recHTML();loadThumbs();}
  else if(S.tab==='goal')app.innerHTML=goalHTML();
- else if(S.tab==='ai'){app.innerHTML=aiHTML();loadThumbs();scrollChat();}
+ else if(S.tab==='ai'){app.innerHTML=aiHTML();loadThumbs();bindChatScroll();scrollChat(true);}
  else app.innerHTML=setHTML();
 }
 function renderHeader(){const p=P();
@@ -682,11 +810,11 @@ function go(t){if(recOn)try{recog.stop();}catch(e){} parentAuthed=false;parentPi
 /* 🚀FAB: ホーム以外のタブに出す近道。タイマーはホームでしか描画されないので、
    しゅつげき中に他タブへ行くと見えなくなる問題もこれで埋める(コア動線は変えない) */
 function renderFab(){const el=$('#fab-wrap');if(!el)return;
- const show=S.tab!=='home'; // ホームはきち一覧・タイマーがあるので出さない
+ const show=S.tab!=='home'&&(S.tab!=='ai'||!!S.activeSession); // ホームはきち一覧があるため非表示。AIタブは入力欄と重ならないようタイマー中だけ上部に出す
  el.innerHTML=!show?'':S.activeSession
   ?'<button class="fab run" onclick="go(\'home\')">⏱ タイマーにもどる</button>'
   :'<button class="fab" onclick="fabBases()">🚀 しゅつげき</button>';
- document.body.classList.toggle('has-fab',show);}
+ document.body.classList.toggle('has-fab',show&&S.tab!=='ai');}
 function fabBases(){openModal('<h3>🚀 どの きちで しゅつげき?</h3>'+
  S.bases.map(b=>'<button class="btn ghost" style="margin-top:8px;display:flex;align-items:center;gap:12px;text-align:left" onclick="pickBase(\''+b.id+'\',1)">'+
   '<span style="font-size:26px">'+b.em+'</span><span>'+esc(b.name)+'</span></button>').join(''));}
@@ -769,7 +897,7 @@ function openModal(html,closable=true){
  $('#modal-root').innerHTML='<div class="overlay" '+(closable?'onclick="if(event.target===this)closeModal()"':'')+'>'+
  '<div class="modal">'+(closable?'<button class="close-x" onclick="closeModal()">✕</button>':'')+html+'</div></div>';}
 function closeModal(){$('#modal-root').innerHTML='';
- if(syncRenderPending&&!S.activeSession&&S.tab!=='goal'){syncRenderPending=false;render();}} // 同期で保留した描画を反映
+ if(syncRenderPending&&!S.activeSession&&S.tab!=='goal'){syncRenderPending=false;if(S.tab==='ai'&&$('#chat-log'))syncChatLog();else render();}} // 同期で保留した描画を反映
 async function viewPhotoInline(id){const d=await getPhoto(id);if(!d)return;
  const el=document.createElement('div');el.className='overlay';el.style.zIndex=300;
  el.onclick=()=>el.remove();
@@ -1557,17 +1685,16 @@ async function makeReport(){const p=P();
    '👨‍👩‍👧パパ・ママにじまんしよう! … 親に見せる用。数字を使って客観的に、どれだけ頑張ったかを堂々と書く(3〜4文)\n'+
    (_ev?'「この時期のできごと」があるので、それにふれて はげます。できごとで勉強できなかった日があっても責めない。\n':'')+
    '小学生にわかる言葉で明るく、ぜんぶで400字ほど。#や*などの記号は使わない。';
-  const res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+
-   encodeURIComponent(S.gemini.model)+':generateContent?key='+encodeURIComponent(S.gemini.key),{
-   method:'POST',headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt}]}],
-    generationConfig:{maxOutputTokens:4096}})});
-  const dj=await res.json();
-  if(dj.error){alert('エラーみたい: '+(dj.error.message||'')+'\nパパにAPIキーやモデル名を見てもらってね');}
-  else{const txt=(dj.candidates&&dj.candidates[0]&&dj.candidates[0].content&&dj.candidates[0].content.parts||[])
-   .map(x2=>x2.text||'').join('');
-   if(txt){wk.report={text:txt,ts:Date.now()};save();showReport(key);}
-   else alert('うまく つくれなかった…もういちど ためしてね');}
+  const cfg=aiCfg();
+  const r=await geminiCall({contents:[{role:'user',parts:[{text:prompt}]}],effort:cfg.reportEffort,maxTokens:8192});
+  if(r.ok){
+   const txt=r.text+(r.truncated?'\n\n(※ながくて さいごが少しきれちゃったよ)':'');
+   wk.report={text:txt,ts:Date.now()};save();showReport(key);
+  }else{
+   openModal('<h3>⚠️ レポートをつくれなかったよ</h3>'+
+    '<div style="line-height:1.8;font-size:14px">'+esc(aiErrHint(r)||'エラーが起きたみたい。もういちど ためしてね。')+'</div>'+
+    '<details class="pg-more" style="margin-top:10px"><summary>くわしい情報(おうちの人向け)</summary>'+
+    '<div class="pg-b" style="font-size:12px;word-break:break-all">モデル: '+esc(r.model)+'<br>ステータス: '+esc(r.status||'通信エラー')+'<br>'+esc(r.msg)+'</div></details>');}
  }catch(e){alert('つうしんエラーだよ。でんぱのあるところで もういちど ためしてね📡');}
  render();}
 function showReport(key){const p=P();const wk=p.weeks[key];if(!wk||!wk.report)return;
@@ -1648,49 +1775,130 @@ function examDel(i){if(confirm('このけっかを削除する?(もどせない�
  if(e&&e.id)p.deleted[e.id]=Date.now(); // 墓標=マージで蘇らない
  p.exams.splice(i,1);save();closeModal();render();}}
 
-/* ---------- AI相棒 ---------- */
+/* ---------- AI相棒 (v32: 差分追記・単一スクロール・同期耐性) ---------- */
+let chatSending=false;
+function chatMsgHTML(m,aiName){
+ const ph=m.imgId?'<img class="chat-photo" data-photo="'+esc(m.imgId)+'" alt="写真">':
+  (m.img?'<img src="'+m.img+'" class="chat-photo">':'');
+ const mid=m.id?' data-mid="'+esc(m.id)+'"':'';
+ const day=m.ts?' data-day="'+esc(fmtDate(m.ts))+'"':'';
+ if(m.err){
+  const e=m.err;
+  const canAlt=(e.status===429||e.status===403||e.status===404)&&e.model!==AI_FALLBACK_MODEL;
+  return '<div class="msg ai err"'+mid+day+'>'+
+   '<div class="who">'+esc(aiName)+'</div>'+
+   '<div>'+esc(m.t)+'</div>'+
+   '<div class="retry-row">'+
+    (canAlt?'<button class="retry-btn alt" onclick="retryChat(\''+esc(m.id)+'\',\''+AI_FALLBACK_MODEL+'\')">🔁 Hydrogenでもういちど</button>':'')+
+    '<button class="retry-btn" onclick="retryChat(\''+esc(m.id)+'\')">🔁 もういちど送る</button>'+
+   '</div>'+
+   '<details class="pg-more" style="margin-top:6px"><summary>くわしい情報</summary>'+
+   '<div class="pg-b" style="font-size:11px;word-break:break-all">モデル: '+esc(e.model||'')+'<br>ステータス: '+esc(e.status||'通信エラー')+'<br>'+esc(e.msg||'')+'</div></details>'+
+  '</div>';
+ }
+ return '<div class="msg '+(m.r==='user'?'me':'ai')+'"'+mid+day+'>'+
+  (m.r==='model'?'<div class="who">'+esc(aiName)+'</div>':'')+
+  ph+esc(m.t)+'</div>';}
 function chatLogHTML(msgs,aiName){let out='';let lastDay='';
  msgs.forEach(m=>{
   if(m.ts){const k=fmtDate(m.ts);
-   if(k!==lastDay){out+='<div class="day-sep"><span>'+k+'</span></div>';lastDay=k;}}
-  /* 画像は端末のIndexedDBから後読み(loadThumbs)。無い端末では📷プレースホルダになる */
-  const ph=m.imgId?'<img class="chat-photo" data-photo="'+esc(m.imgId)+'" alt="写真">':
-   (m.img?'<img src="'+m.img+'" class="chat-photo">':'');
-  out+='<div class="msg '+(m.r==='user'?'me':'ai')+'">'+
-   (m.r==='model'?'<div class="who">'+esc(aiName)+'</div>':'')+
-   ph+esc(m.t)+'</div>';});
+   if(k!==lastDay){out+='<div class="day-sep" data-sep="'+esc(k)+'"><span>'+k+'</span></div>';lastDay=k;}}
+  out+=chatMsgHTML(m,aiName);});
  return out;}
 function aiHTML(){const p=P();const hasKey=!!S.gemini.key;
- const hello='<div class="msg ai"><div class="who">'+esc(p.aiName)+'</div>こんにちは、'+esc(p.name)+
+ const hello='<div class="msg ai" id="chat-hello"><div class="who">'+esc(p.aiName)+'</div>こんにちは、'+esc(p.name)+
   'さん!わからない問題があったら、まず「どこまで考えたか」もいっしょに おしえてね。いっしょに考えよう💪</div>';
  const arch=p.chatArchive||[];
- return '<div class="card"><h2>🤖 AI相棒「'+esc(p.aiName)+'」</h2>'+
- (hasKey?'':'<div class="muted" style="background:#FFF3D1;padding:10px;border-radius:12px;margin-bottom:8px">まだ ねむっています…。パパに「せってい → パパ・ママモード」でカギ(APIキー)を入れてもらってね🔑</div>')+
- '<div class="chat-log" id="chat-log">'+
- (p.chat.length?chatLogHTML(p.chat,p.aiName):hello)+
- '</div><div class="typing" id="typing"></div>'+
- '<div class="chat-quick">'+QUICKS.map(q=>'<button class="qchip" onclick="quickAsk(\''+q.id+'\')">'+q.label+'</button>').join('')+'</div>'+
- '<div id="chat-photo-prev"></div>'+
- '<div class="chat-input">'+
-  '<textarea id="chat-in" placeholder="例:この算数、線分図までかいたけど次がわからない…"></textarea>'+
-  '<button class="attach-btn" onclick="document.getElementById(\'chat-cam\').click()" title="カメラでとる">📷</button>'+
-  '<button class="attach-btn" onclick="document.getElementById(\'chat-file\').click()" title="写真をえらぶ">🖼️</button>'+
-  (voiceSupported()?'<button class="attach-btn'+(recOn?' rec':'')+'" id="mic-btn" onclick="toggleVoice()" title="こえで入力">'+(recOn?'⏹':'🎤')+'</button>':'')+
-  '<button class="send-btn" onclick="sendChat()">おくる ✉️</button></div>'+
- '<input type="file" id="chat-cam" accept="image/*" capture="environment" style="display:none" onchange="onChatPhoto(this)">'+
- '<input type="file" id="chat-file" accept="image/*" style="display:none" onchange="onChatPhoto(this)">'+
- '<div class="muted" style="margin-top:6px">📷テキストの写真をつけて、上のボタンで「ヒント」や「解説」を えらべるよ'+
- (voiceSupported()?'。🎤をおすと こえで入力できるよ(もういちどおすと ストップ)':'')+'</div>'+
- '<div class="row" style="margin-top:8px">'+
-  '<button class="btn ghost sm" onclick="newChat()">🗂 新しい会話をはじめる</button>'+
-  '<button class="btn ghost sm" onclick="openArchive()">📚 まえの会話'+(arch.length?'('+arch.length+')':'')+'</button></div></div>';}
+ const mdl=aiModelLabel(aiCfg().model);
+ return '<div class="chat-shell">'+
+ '<div class="chat-head">'+
+  '<div class="ch-ttl">🤖 '+esc(p.aiName)+'<span class="ch-mdl" id="chat-mdl-badge">'+esc(mdl)+'</span></div>'+
+  '<button class="ch-act" onclick="newChat()" title="新しい会話をはじめる">🗂 新しく</button>'+
+  '<button class="ch-act" onclick="openArchive()" title="まえの会話">📚 履歴'+(arch.length?'('+arch.length+')':'')+'</button>'+
+ '</div>'+
+ (hasKey?'':'<div class="muted" style="background:#FFF3D1;padding:8px 12px;font-size:12px;border-bottom:1px solid #F2DFA4">まだ ねむっています…。パパ・ママに「せってい → パパ・ママモード」でAPIキーを入れてもらってね🔑</div>')+
+ '<div class="chat-log-wrap">'+
+  '<div class="chat-log" id="chat-log" data-pid="'+esc(S.currentProfile)+'">'+
+   (p.chat.length?chatLogHTML(p.chat,p.aiName):hello)+
+  '</div>'+
+  '<button class="chat-jump" id="chat-jump" onclick="chatJumpDown()">⬇ あたらしいメッセージ</button>'+
+ '</div>'+
+ '<div class="chat-dock">'+
+  '<div class="chat-quick">'+QUICKS.map(q=>'<button class="qchip" onclick="quickAsk(\''+q.id+'\')"'+(chatSending?' disabled':'')+'>'+q.label+'</button>').join('')+'</div>'+
+  '<div id="chat-photo-prev"></div>'+
+  '<div class="chat-input">'+
+   '<button class="attach-btn" onclick="document.getElementById(\'chat-cam\').click()" title="カメラでとる">📷</button>'+
+   '<button class="attach-btn" onclick="document.getElementById(\'chat-file\').click()" title="写真をえらぶ">🖼️</button>'+
+   (voiceSupported()?'<button class="attach-btn'+(recOn?' rec':'')+'" id="mic-btn" onclick="toggleVoice()" title="こえで入力">'+(recOn?'⏹':'🎤')+'</button>':'')+
+   '<textarea id="chat-in" rows="1" placeholder="しつもんや 考えたことを書いてね" onkeydown="onChatKey(event)" oninput="autoResizeChat(this)"></textarea>'+
+   '<button class="send-btn" id="chat-send" onclick="sendChat()"'+(chatSending?' disabled':'')+'>おくる</button>'+
+  '</div>'+
+  '<input type="file" id="chat-cam" accept="image/*" capture="environment" style="display:none" onchange="onChatPhoto(this)">'+
+  '<input type="file" id="chat-file" accept="image/*" style="display:none" onchange="onChatPhoto(this)">'+
+ '</div></div>';}
+function isChatAtBottom(el){if(!el)return true;return (el.scrollHeight-el.scrollTop-el.clientHeight)<48;}
+function scrollChat(force){const l=$('#chat-log');if(!l)return;
+ if(force||isChatAtBottom(l)){l.scrollTop=l.scrollHeight;const j=$('#chat-jump');if(j)j.classList.remove('show');}}
+function chatJumpDown(){const l=$('#chat-log');if(!l)return;
+ l.scrollTop=l.scrollHeight;const j=$('#chat-jump');if(j)j.classList.remove('show');}
+function bindChatScroll(){const l=$('#chat-log');if(!l||l._scrollBound)return;
+ l._scrollBound=true;
+ l.addEventListener('scroll',()=>{if(isChatAtBottom(l)){const j=$('#chat-jump');if(j)j.classList.remove('show');}});}
+function autoResizeChat(el){if(!el)return;el.style.height='auto';el.style.height=Math.min(110,Math.max(44,el.scrollHeight))+'px';}
+function onChatKey(e){
+ const isTouch=('ontouchstart' in window)&&(navigator.maxTouchPoints>0);
+ if(!isTouch&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();sendChat();}}
+function setChatBusy(busy){
+ const b=$('#chat-send');if(b)b.disabled=!!busy;
+ document.querySelectorAll('.chat-quick .qchip').forEach(q=>{q.disabled=!!busy;});}
+function showTypingBubble(aiName){
+ const l=$('#chat-log');if(!l||$('#chat-typing-bubble'))return;
+ const atBot=isChatAtBottom(l);
+ const d=document.createElement('div');d.className='msg ai';d.id='chat-typing-bubble';
+ d.innerHTML='<div class="who">'+esc(aiName)+'</div><div class="typing-dots"><i></i><i></i><i></i></div>';
+ l.appendChild(d);
+ if(atBot)scrollChat(true);}
+function removeTypingBubble(){const b=$('#chat-typing-bubble');if(b)b.remove();}
+function appendChatMsg(m,aiName,opts){
+ const l=$('#chat-log');if(!l)return;
+ if(m.id&&l.querySelector('[data-mid="'+m.id.replace(/"/g,'\\"')+'"]'))return;
+ const wasBot=(opts&&opts.forceScroll)||isChatAtBottom(l);
+ const hello=$('#chat-hello');if(hello)hello.remove();
+ const typing=$('#chat-typing-bubble');
+ const before=typing||null;
+ if(m.ts){
+  const k=fmtDate(m.ts);
+  const seps=l.querySelectorAll('.day-sep');
+  const lastSep=seps.length?seps[seps.length-1].getAttribute('data-sep'):'';
+  if(k!==lastSep){
+   const sd=document.createElement('div');sd.className='day-sep';sd.setAttribute('data-sep',k);
+   sd.innerHTML='<span>'+k+'</span>';
+   l.insertBefore(sd,before);}}
+ const wrap=document.createElement('div');wrap.innerHTML=chatMsgHTML(m,aiName);
+ const node=wrap.firstElementChild;
+ if(node)l.insertBefore(node,before);
+ if(m.imgId)loadThumbs();
+ if(wasBot){scrollChat(true);}
+ else{const j=$('#chat-jump');if(j)j.classList.add('show');}}
+/* かぞく同期を受信したとき、AI相棒画面では全体を作り直さず増えたメッセージだけ付け足す */
+function syncChatLog(){
+ const l=$('#chat-log');if(!l){render();return;}
+ if(l.getAttribute('data-pid')!==S.currentProfile){render();return;}
+ const p=P();
+ const b=$('#chat-mdl-badge');if(b)b.textContent=aiModelLabel(aiCfg().model);
+ let added=0;
+ (p.chat||[]).forEach(m=>{
+  if(m.id&&!l.querySelector('[data-mid="'+m.id.replace(/"/g,'\\"')+'"]')){
+   appendChatMsg(m,p.aiName);added++;}});
+ if(added===0&&(!p.chat||!p.chat.length)&&!$('#chat-hello')){render();}}
 function newChat(){const p=P();
+ if(chatSending)return;
  if(!p.chat.length){alert('まだ会話がないよ');return;}
  if(confirm('いまの会話を「まえの会話」にしまって、新しい会話をはじめる?')){
   (p.chatArchive=p.chatArchive||[]).push({id:'ca'+Date.now()+Math.random().toString(36).slice(2,6),ts:Date.now(),msgs:p.chat,mt:Date.now()});
   p.chat=[];save();render();}}
 function openArchive(){const p=P();const arch=p.chatArchive||[];
- if(!arch.length){openModal('<h3>📚 まえの会話</h3><div class="muted">アーカイブはまだないよ。「新しい会話をはじめる」をおすと、それまでの会話がここにたまっていくよ。</div>');return;}
+ if(!arch.length){openModal('<h3>📚 まえの会話</h3><div class="muted">アーカイブはまだないよ。「新しく」をおすと、それまでの会話がここにたまっていくよ。</div>');return;}
  openModal('<h3>📚 まえの会話</h3>'+
  arch.map((a,i)=>{const first=a.msgs.find(m=>m.r==='user');
   return '<div class="sess" style="cursor:pointer" onclick="viewArchive('+i+')"><span class="em">💬</span>'+
@@ -1723,13 +1931,12 @@ function toggleVoice(){const ta=$('#chat-in');const btn=$('#mic-btn');
    const r=e.results[i];const t=(r[0]&&r[0].transcript)||'';
    if(r.isFinal){if(t&&!fin.endsWith(t))fin+=t;} // 同じ確定が2回きたら捨てる
    else interim=t;} // 未確定は「最新のみ」を表示(足し込まない)
-  const el=$('#chat-in');if(el)el.value=base+fin+interim;};
+  const el=$('#chat-in');if(el){el.value=base+fin+interim;autoResizeChat(el);}};
  recog.onend=()=>{recOn=false;
   const b=$('#mic-btn');if(b){b.textContent='🎤';b.classList.remove('rec');}};
  recog.onerror=()=>{};
  try{recog.start();recOn=true;btn.textContent='⏹';btn.classList.add('rec');}
  catch(e){alert('マイクがつかえないみたい。ブラウザのマイクきょかを見てね');}}
-function scrollChat(){const l=$('#chat-log');if(l)l.scrollTop=l.scrollHeight;}
 function sysPrompt(p){return 'あなたは小学生の勉強パートナー「'+p.aiName+'」です。相手は'+p.name+'さん('+p.grade+')。中学受験や学校の勉強に向けた自習を手伝います。\n'+
  'ルール:\n'+
  '1. 答えをすぐに教えない。ヒントと問いかけで本人に考えさせる(ソクラテス式)。\n'+
@@ -1749,7 +1956,46 @@ function ctxPrompt(p){const c=p.context||{};const ev=ctxNowActive(p);
   '9. この情報は会話を温かくするために使う。会話のはじめの一言でふれるのは自然だが、'+
   '毎回むし返さない。本人が問題の話をしたいときは すぐ勉強にもどる。'+
   'できごとを勉強しない言い訳あつかいしたり、責めたりしない。';}
-async function sendChat(forceText){const p=P();const ta=$('#chat-in');
+async function requestChatReply(p,pid,overrideModel){
+ chatSending=true;setChatBusy(true);
+ const curLog=$('#chat-log');
+ const sameView=curLog&&curLog.getAttribute('data-pid')===pid;
+ if(sameView)showTypingBubble(p.aiName);
+ try{
+  const valid=p.chat.filter(m=>!m.err);
+  const hist=await Promise.all(valid.slice(-20).map(async m=>{const parts=[{text:m.t}];
+   const d=m.img||(m.imgId?await getPhoto(m.imgId).catch(()=>null):null);
+   if(d){parts.push({inline_data:{mime_type:'image/jpeg',data:String(d).split(',')[1]}});}
+   return {role:m.r,parts};}));
+  const cfg=aiCfg();
+  const r=await geminiCall({
+   model:overrideModel||cfg.model,
+   effort:cfg.chatEffort,
+   system:sysPrompt(p),
+   contents:hist,
+   maxTokens:8192
+  });
+  let msg;
+  if(r.ok){
+   const txt=r.text+(r.truncated?'\n\n(※ながくて つづきがきれちゃったよ)':'');
+   msg={id:'cm'+Date.now()+Math.random().toString(36).slice(2,6),r:'model',t:txt,ts:Date.now()};
+  }else{
+   msg={id:'cm'+Date.now()+Math.random().toString(36).slice(2,6),r:'model',
+    t:aiErrHint(r)||'うまく へんじできなかった…もういちど ためしてね。',
+    err:{status:r.status,model:r.model,msg:r.msg},ts:Date.now()};
+  }
+  p.chat.push(msg);save();
+  const lNow=$('#chat-log');
+  if(lNow&&lNow.getAttribute('data-pid')===pid){
+   removeTypingBubble();
+   appendChatMsg(msg,p.aiName);
+  }
+ }finally{
+  chatSending=false;setChatBusy(false);removeTypingBubble();
+ }}
+async function sendChat(forceText){
+ if(chatSending)return;
+ const p=P();const pid=S.currentProfile;const ta=$('#chat-in');
  if(recOn)try{recog.stop();}catch(e){}
  const t=(forceText!=null?forceText:(ta?ta.value.trim():''));
  const img=chatPhotoData;
@@ -1758,27 +2004,22 @@ async function sendChat(forceText){const p=P();const ta=$('#chat-in');
  const cmId='cm'+Date.now()+Math.random().toString(36).slice(2,6);
  let imgId=null;
  if(img){imgId='ci-'+cmId;try{await putPhoto(imgId,img);}catch(e){imgId=null;}} // 画像は端末内だけ
- p.chat.push({id:cmId,r:'user',t:t||'（この写真を見てね）',imgId,ts:Date.now()});
- chatPhotoData=null;save();render();scrollChat();
- const ty=$('#typing');if(ty)ty.textContent=p.aiName+' がかんがえ中…';
- try{
-  const hist=await Promise.all(p.chat.slice(-20).map(async m=>{const parts=[{text:m.t}];
-   const d=m.img||(m.imgId?await getPhoto(m.imgId).catch(()=>null):null);
-   if(d){parts.push({inline_data:{mime_type:'image/jpeg',data:String(d).split(',')[1]}});}
-   return {role:m.r,parts};}));
-  const res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+
-   encodeURIComponent(S.gemini.model)+':generateContent?key='+encodeURIComponent(S.gemini.key),{
-   method:'POST',headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({systemInstruction:{parts:[{text:sysPrompt(p)}]},contents:hist,
-    generationConfig:{maxOutputTokens:4096}})});
-  const data=await res.json();
-  let txt;
-  if(data.error){txt='エラーみたい:'+(data.error.message||'')+'\nパパにカギ(APIキー)やモデル名を見てもらってね。';}
-  else{txt=(data.candidates&&data.candidates[0]&&data.candidates[0].content&&data.candidates[0].content.parts||[])
-   .map(x=>x.text||'').join('')||'(うまく へんじできなかった…もういちど ためしてね)';}
-  p.chat.push({id:'cm'+Date.now()+Math.random().toString(36).slice(2,6),r:'model',t:txt,ts:Date.now()});
- }catch(e){p.chat.push({id:'cm'+Date.now()+Math.random().toString(36).slice(2,6),r:'model',t:'つうしんエラーだよ。でんぱのあるところで もういちど ためしてね📡',ts:Date.now()});}
- save();render();scrollChat();}
+ const userMsg={id:cmId,r:'user',t:t||'（この写真を見てね）',imgId,ts:Date.now()};
+ p.chat.push(userMsg);
+ if(forceText==null&&ta){ta.value='';autoResizeChat(ta);}
+ clearChatPhoto();
+ save();
+ appendChatMsg(userMsg,p.aiName,{forceScroll:true});
+ await requestChatReply(p,pid,null);}
+async function retryChat(errMsgId,overrideModel){
+ if(chatSending)return;
+ if(!S.gemini.key){alert('パパ・ママモードでAPIキーを設定してもらってね');return;}
+ const p=P();const pid=S.currentProfile;
+ const idx=p.chat.findIndex(m=>m.id===errMsgId);
+ if(idx>=0){p.chat.splice(idx,1);save();}
+ const el=$('#chat-log')&&$('#chat-log').querySelector('[data-mid="'+String(errMsgId).replace(/"/g,'\\"')+'"]');
+ if(el)el.remove();
+ await requestChatReply(p,pid,overrideModel||null);}
 function quickAsk(id){const q=QUICKS.find(x=>x.id===id);if(!q)return;sendChat(q.text);}
 function onChatPhoto(inp){const f=inp.files&&inp.files[0];if(!f)return;
  compressImage(f).then(d=>{chatPhotoData=d;
@@ -2054,11 +2295,7 @@ function openParent(focusId){
   '<button class="btn ghost sm" style="margin-top:8px" onclick="addBase()">＋ きちついか</button>';
  /* ⑤ かぞく同期(v13-b) / ⑥ データとシステム */
  const secSys=
-  '<h2 style="margin-top:2px">🔑 Gemini APIキー</h2>'+
-  '<div class="muted">キーはこの端末のブラウザ内にだけ保存され、Googleとの通信にのみ使われます。コードには書かれず、同期・バックアップにも含まれません。</div>'+
-  '<button class="btn ghost sm" style="margin-top:6px" onclick="keyGuide()">📖 キーのかんたん取得ガイド(無料・約5分)</button>'+
-  '<input id="gm-key" type="password" placeholder="AIza..." value="'+esc(S.gemini.key)+'" style="margin-top:6px">'+
-  '<label>モデル</label><input id="gm-model" value="'+esc(S.gemini.model)+'">'+
+  aiSettingsHTML()+
   '<h2 style="margin-top:14px">🔐 暗証番号(PIN)の変更</h2>'+
   '<div class="row">'+pinInput('pin-chg',null,'新しい4けたの数字')+
   '<button class="btn blue sm" style="flex:0 0 90px" onclick="changePin()">変更</button></div>'+
@@ -2091,8 +2328,8 @@ function openParent(focusId){
    forAll+'なまえ・学年・こどもPIN／きちの追加と編集')+
   pdSec('sync','☁️ かぞく同期',syncBadge(),syncSectionHTML(),false,
    forAll+'家族コードで複数の端末をつなぐ')+
-  pdSec('sys','🔧 データとシステム','',secSys,false,
-   forAll+'APIキー・親PIN・バックアップ・初期化')+
+  pdSec('sys','🔧 データとシステム',aiModelLabel(aiCfg().model),secSys,false,
+   forAll+'AIのモデル・かんがえる深さ・APIキー・親PIN・バックアップ')+
   '<button class="btn" style="margin-top:16px" onclick="saveParent()">まとめて保存</button>');
  pdRestore(_snap,focusId);
  loadThumbs();}
@@ -2180,6 +2417,110 @@ function delPool(i){PT().pool.splice(i,1);PT().metaMt=Date.now();save();openPare
 function changePin(){const v=$('#pin-chg').value;
  if(!/^\d{4}$/.test(v)){alert('4けたの数字で!');return;}
  S.parentPin=v;S.pinMt=Date.now();save();$('#pin-chg').value='';alert('PINを変更しました🔐');}
+/* --- 🤖 AIの設定(モデル・かんがえる深さ・問い合わせ・テスト送信 / v32) --- */
+let aiFetchedModels=[]; // セッション中の問い合わせ結果キャッシュ [{id,name}]
+function aiModelSelectOpts(cur){
+ const presetIds=AI_MODELS.map(m=>m.id);
+ const fetched=aiFetchedModels.filter(m=>presetIds.indexOf(m.id)<0);
+ const known=presetIds.concat(fetched.map(m=>m.id));
+ const isCustom=known.indexOf(cur)<0;
+ return '<optgroup label="おすすめモデル">'+
+  AI_MODELS.map(m=>'<option value="'+esc(m.id)+'"'+(cur===m.id?' selected':'')+'>'+esc(m.name)+'（'+esc(m.note)+'）</option>').join('')+
+  '</optgroup>'+
+  (fetched.length?'<optgroup label="Googleから取得したモデル">'+
+   fetched.map(m=>'<option value="'+esc(m.id)+'"'+(cur===m.id?' selected':'')+'>'+esc(m.name||m.id)+'（'+esc(m.id)+'）</option>').join('')+
+   '</optgroup>':'')+
+  '<option value="__custom__"'+(isCustom?' selected':'')+'>✏️ 手入力でモデル名を指定</option>';}
+function aiEffortOpts(model,cur){
+ const lv=aiLevelsFor(model);const val=aiClampEffort(model,cur);
+ return AI_EFFORTS.filter(e=>lv.indexOf(e.id)>=0).map(e=>
+  '<option value="'+e.id+'"'+(val===e.id?' selected':'')+'>'+e.label+'（'+e.hint+'）</option>').join('');}
+function aiCurrentFormModel(){
+ const sel=$('#ai-model-sel');const inp=$('#gm-model');
+ if(sel&&sel.value!=='__custom__')return sel.value.trim()||AI_DEFAULT_MODEL;
+ if(inp)return inp.value.trim()||AI_DEFAULT_MODEL;
+ return aiCfg().model;}
+function aiSettingsHTML(){
+ const cfg=aiCfg();
+ const known=AI_MODELS.map(m=>m.id).concat(aiFetchedModels.map(m=>m.id));
+ const isCustom=known.indexOf(cfg.model)<0;
+ return '<h2 style="margin-top:2px">🤖 AIの設定 (Gemini)</h2>'+
+  '<div class="muted">APIキーはこの端末のブラウザ内にだけ保存され、同期・バックアップにも含まれません。</div>'+
+  '<button class="btn ghost sm" style="margin-top:6px" onclick="keyGuide()">📖 キーのかんたん取得ガイド(無料・約5分)</button>'+
+  '<label>🔑 Gemini APIキー</label>'+
+  '<input id="gm-key" type="password" placeholder="AIza..." value="'+esc(S.gemini.key)+'">'+
+  '<label>🧠 使うモデル</label>'+
+  '<select id="ai-model-sel" onchange="onAiModelChange()">'+aiModelSelectOpts(cfg.model)+'</select>'+
+  '<div id="ai-custom-wrap" style="margin-top:6px;'+(isCustom?'':'display:none')+'">'+
+   '<input id="gm-model" value="'+esc(cfg.model)+'" placeholder="例: gemini-helium" oninput="onAiModelChange()">'+
+   '<div class="muted" style="margin-top:2px">Google AI Studio のモデルIDをそのまま入力できます。</div>'+
+  '</div>'+
+  '<button class="btn ghost sm" id="ai-fetch-btn" style="margin-top:6px" onclick="fetchAiModels()">📡 使えるモデルをGoogleに問い合わせる</button>'+
+  '<div id="ai-fetch-res" style="margin-top:6px"></div>'+
+  '<label>💬 AI相棒の会話の「かんがえる深さ」</label>'+
+  '<select id="ai-eff-chat">'+aiEffortOpts(cfg.model,cfg.chatEffort)+'</select>'+
+  '<label>📊 1週間レポートの「かんがえる深さ」</label>'+
+  '<select id="ai-eff-rep">'+aiEffortOpts(cfg.model,cfg.reportEffort)+'</select>'+
+  '<div class="muted" style="margin-top:6px">※モデルと深さは「かぞく同期」で家族みんなの端末に届きます。Neon・Carbonは有料キーが必要です。</div>'+
+  '<button class="btn blue sm" id="ai-test-btn" style="margin-top:10px" onclick="testAiSettings()">✅ 保存してテスト送信</button>'+
+  '<div id="ai-test-res" style="margin-top:6px"></div>';}
+function onAiModelChange(){
+ const sel=$('#ai-model-sel');const wrap=$('#ai-custom-wrap');const inp=$('#gm-model');
+ if(!sel)return;
+ const custom=sel.value==='__custom__';
+ if(wrap)wrap.style.display=custom?'':'none';
+ if(!custom&&inp)inp.value=sel.value;
+ const model=aiCurrentFormModel();
+ const ec=$('#ai-eff-chat');if(ec)ec.innerHTML=aiEffortOpts(model,ec.value);
+ const er=$('#ai-eff-rep');if(er)er.innerHTML=aiEffortOpts(model,er.value);}
+async function fetchAiModels(){
+ const key=($('#gm-key')?$('#gm-key').value.trim():'')||S.gemini.key;
+ const box=$('#ai-fetch-res');const btn=$('#ai-fetch-btn');
+ if(!key){if(box)box.innerHTML='<div class="muted" style="color:#B04040">さきに APIキー を入れてから押してね。</div>';return;}
+ if(btn){btn.disabled=true;btn.textContent='📡 問い合わせ中…';}
+ if(box)box.innerHTML='';
+ try{
+  const res=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=100&key='+encodeURIComponent(key));
+  let dj=null;try{dj=await res.json();}catch(e){}
+  if(!res.ok||!dj||dj.error){
+   const er=(dj&&dj.error)||{};
+   const hint=aiErrHint({ok:false,kind:'api',status:res.status,msg:String(er.message||'')});
+   if(box)box.innerHTML='<div style="background:#FBE1E1;color:#902828;padding:8px 10px;border-radius:10px;font-size:12px">'+
+    '⚠️ 取得できませんでした。'+esc(hint)+
+    '<details class="pg-more" style="margin-top:4px"><summary>くわしい情報</summary>'+
+    '<div class="pg-b" style="font-size:11px;word-break:break-all">HTTP '+esc(res.status)+' '+esc(er.message||'')+'</div></details></div>';
+  }else{
+   const skip=/(embedding|imagen|veo|lyria|tts|transcribe|live|audio|image|robotics|decision|deep-research|aqa|learnlm)/i;
+   const list=(dj.models||[]).filter(m=>m&&m.name&&Array.isArray(m.supportedGenerationMethods)&&
+    m.supportedGenerationMethods.indexOf('generateContent')>=0).map(m=>({
+    id:String(m.name).replace(/^models\//,''),name:String(m.displayName||m.name.replace(/^models\//,''))
+   })).filter(m=>/^gemini-/i.test(m.id)&&!skip.test(m.id));
+   aiFetchedModels=list;
+   const sel=$('#ai-model-sel');const cur=aiCurrentFormModel();
+   if(sel){sel.innerHTML=aiModelSelectOpts(cur);onAiModelChange();}
+   if(box)box.innerHTML='<div style="background:#DDF3E6;color:#2C7A4E;padding:8px 10px;border-radius:10px;font-size:12px">'+
+    '✅ '+list.length+'件のモデルが見つかりました。上のプルダウンから選べます。</div>';}
+ }catch(e){
+  if(box)box.innerHTML='<div style="background:#FBE1E1;color:#902828;padding:8px 10px;border-radius:10px;font-size:12px">⚠️ 通信エラーです。電波のあるところでためしてね。</div>';}
+ if(btn){btn.disabled=false;btn.textContent='📡 使えるモデルをGoogleに問い合わせる';}}
+async function testAiSettings(){
+ collectParentInputs();save();
+ const box=$('#ai-test-res');const btn=$('#ai-test-btn');
+ if(!S.gemini.key){if(box)box.innerHTML='<div class="muted" style="color:#B04040">APIキーを入れてから試してね。</div>';return;}
+ if(btn){btn.disabled=true;btn.textContent='⏳ テスト送信中…';}
+ if(box)box.innerHTML='';
+ const cfg=aiCfg();
+ const r=await geminiCall({contents:[{role:'user',parts:[{text:'接続テストです。「OK」とだけ返事してください。'}]}],
+  effort:cfg.chatEffort,maxTokens:512});
+ if(r.ok){
+  if(box)box.innerHTML='<div style="background:#DDF3E6;color:#2C7A4E;padding:8px 10px;border-radius:10px;font-size:12px">'+
+   '✅ 保存してつながりました！（'+esc(aiModelLabel(r.model))+' / '+(r.ms/1000).toFixed(1)+'秒）</div>';
+ }else{
+  if(box)box.innerHTML='<div style="background:#FBE1E1;color:#902828;padding:8px 10px;border-radius:10px;font-size:12px">'+
+   '⚠️ 保存しましたが、テスト送信でエラーになりました。<br>'+esc(aiErrHint(r))+
+   '<details class="pg-more" style="margin-top:4px"><summary>くわしい情報</summary>'+
+   '<div class="pg-b" style="font-size:11px;word-break:break-all">モデル: '+esc(r.model)+'<br>ステータス: '+esc(r.status||'通信エラー')+'<br>'+esc(r.msg)+'</div></details></div>';}
+ if(btn){btn.disabled=false;btn.textContent='✅ 保存してテスト送信';}}
 /* --- APIキー取得ガイド --- */
 function keyGuide(){openModal('<h3>🔑 AI相棒のカギ(APIキー)のもらいかた</h3>'+
  '<div class="muted" style="margin-bottom:10px">GoogleのAI「Gemini」の無料キーを使います。クレジットカード登録は不要で、個人利用なら無料枠で十分です。保護者の方が操作してください。</div>'+
@@ -2201,9 +2542,10 @@ function metaSnap(pr){return stableStr({name:pr.name,em:pr.em,grade:pr.grade,pin
    切替のたびにここを通すので、未保存の入力が黙って消えることがない */
 function collectParentInputs(){
  const p=PT();
- // 保存前スナップショット(実際に変わったプロフィール・きちだけmetaMt/basesMtを打つため)
+ // 保存前スナップショット(実際に変わったプロフィール・きち・AI設定だけmtを打つため)
  const _snap={};Object.entries(S.profiles).forEach(([id,pr])=>{_snap[id]=metaSnap(pr);});
  const _bSnap=stableStr(S.bases);
+ const _aiSnap=stableStr(S.ai);
 
  // 入力された値を確実に取得して状態(S)に保存
  if($('#tgt-label')) p.examTarget.label=$('#tgt-label').value.trim();
@@ -2237,12 +2579,19 @@ function collectParentInputs(){
   const _u=$('#ctx-until').value;p.context.nowUntil=/^\d{4}-\d{2}-\d{2}$/.test(_u)?_u:'';}
 
  if($('#gm-key')) S.gemini.key=$('#gm-key').value.trim();
- if($('#gm-model')) S.gemini.model=$('#gm-model').value.trim()||'gemini-3.5-flash';
+ if($('#ai-model-sel')||$('#gm-model')){
+  S.ai=S.ai||{model:AI_DEFAULT_MODEL,chatEffort:AI_DEFAULTS.chatEffort,reportEffort:AI_DEFAULTS.reportEffort};
+  const m=aiCurrentFormModel().slice(0,80)||AI_DEFAULT_MODEL;
+  S.ai.model=m;S.gemini.model=m;
+  if($('#ai-eff-chat')) S.ai.chatEffort=aiClampEffort(m,$('#ai-eff-chat').value);
+  if($('#ai-eff-rep'))  S.ai.reportEffort=aiClampEffort(m,$('#ai-eff-rep').value);
+ }
 
  // マージ用の更新時刻: 実際に内容が変わったものにだけ打つ(未編集の一律スタンプ禁止→metaSnapのコメント参照)
  const _mt=Date.now();
  Object.entries(S.profiles).forEach(([id,pr])=>{if(metaSnap(pr)!==_snap[id])pr.metaMt=_mt;});
  if(stableStr(S.bases)!==_bSnap)S.basesMt=_mt;
+ if(stableStr(S.ai)!==_aiSnap)S.aiMt=_mt;
 }
 function saveParent(){
  collectParentInputs();
@@ -2356,6 +2705,12 @@ function mergeState(a,b){
  else if(_rb===_ra){const D=stableStr(DEFAULT_STATE.planRemind),sa=stableStr(m.planRemind),sb=stableStr(B.planRemind);
   if(sa!==sb)m.planRemind=(sa===D&&sb!==D)?B.planRemind:(sb===D&&sa!==D)?m.planRemind:(sa>=sb?m.planRemind:B.planRemind);}
  m.planRemindMt=Math.max(_ra,_rb);
+ /* 🤖AI設定(モデル・深さ): aiMtが新しい方。同点は既定値のままの側が負け→辞書順(可換) */
+ const _aa=m.aiMt||0,_ab=B.aiMt||0;
+ if(_ab>_aa)m.ai=B.ai;
+ else if(_ab===_aa){const D=stableStr(AI_DEFAULTS),sa=stableStr(m.ai),sb=stableStr(B.ai);
+  if(sa!==sb)m.ai=(sa===D&&sb!==D)?B.ai:(sb===D&&sa!==D)?m.ai:(sa>=sb?m.ai:B.ai);}
+ m.aiMt=Math.max(_aa,_ab);
  /* profiles: IDの和集合+墓標。両方に居ればフィールド毎マージ */
  m.profiles=m.profiles||{};
  new Set([...Object.keys(m.profiles),...Object.keys(B.profiles||{})]).forEach(id=>{
@@ -2489,8 +2844,9 @@ function syncOnRemote(node){ // Pull: onValue受信
   if(syncTimer)clearTimeout(syncTimer);
   syncTimer=setTimeout(syncPushNow,SYNC_DEBOUNCE_MS);}
  syncStatusRefresh();}
-function syncSafeRender(){ // 描画ポリシー: 入力を壊さない(モーダル/タイマー/作戦・バトル編集中はSだけ更新)
+function syncSafeRender(){ // 描画ポリシー: 入力を壊さない(モーダル/タイマー/作戦・バトル編集中はSだけ更新。AIタブは増えたメッセージだけ追記)
  if($('#modal-root').innerHTML||S.activeSession||S.tab==='goal'){syncRenderPending=true;return;}
+ if(S.tab==='ai'&&$('#chat-log')){syncChatLog();return;}
  render();}
 async function syncConnect(){
  if(!syncConfigured()||!sync.code)return;

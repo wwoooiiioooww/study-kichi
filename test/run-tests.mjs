@@ -1739,6 +1739,217 @@ console.log('\n[28] 👨親モード内の子ども切替');
   w.close();
 }
 
+/* ---------- 32. 🤖 v32: AIモデル・Effort設定・チャット差分追記とスクロール維持 ---------- */
+console.log('\n[32] 🤖 v32 AI設定・チャット改修');
+{
+  /* (1) migrate: 旧モデル名→gemini-helium、カスタムモデル引き継ぎ、非対応Effortの丸め */
+  const { w, errors } = boot({
+    v: 5,
+    gemini: { key: 'AIza-old', model: 'gemini-3.5-flash' },
+    profiles: { sora: { name: 'そら', em: '🌸', grade: '小5', points: 0, sessions: [], exams: [], chat: [], pool: [], tickets: [], weeks: {}, bonusSpins: [], books: [] } },
+  });
+  const St = w.eval('S');
+  eq(St.ai.model, 'gemini-helium', '旧モデル gemini-3.5-flash は gemini-helium に移行される');
+  eq(St.ai.chatEffort, 'medium', '会話の既定Effortは medium(ふつう)');
+  eq(St.ai.reportEffort, 'high', 'レポートの既定Effortは high(じっくり)');
+  eq(St.gemini.key, 'AIza-old', '既存のAPIキーは維持される');
+  eq(w.aiClampEffort('gemini-4-carbon', 'xhigh'), 'high', 'Carbon で非対応の xhigh は high に丸められる');
+  eq(w.aiClampEffort('gemini-4-neon', 'minimal'), 'low', 'Neon で非対応の minimal は low に丸められる');
+  eq(errors.length, 0, 'migrate: runtime errors: none');
+  w.close();
+}
+{
+  /* 手入力モデル引き継ぎ */
+  const { w, errors } = boot({
+    v: 5,
+    gemini: { key: 'AIza-k', model: 'gemini-custom-exp' },
+    profiles: { sora: { name: 'そら', em: '🌸', grade: '小5', points: 0, sessions: [], exams: [], chat: [], pool: [], tickets: [], weeks: {}, bonusSpins: [], books: [] } },
+  });
+  eq(w.eval('S').ai.model, 'gemini-custom-exp', '手入力されていたカスタムモデル名は引き継がれる');
+  eq(errors.length, 0, 'custom model migrate: runtime errors: none');
+  w.close();
+}
+{
+  /* (2) パパ・ママモードUI・未編集aiMt保護・家族同期可換マージ */
+  const { w, errors } = boot();
+  const doc = w.document;
+  const St = w.eval('S');
+  w.openParent();
+  const sel = doc.querySelector('#ai-model-sel');
+  ok(sel && sel.innerHTML.includes('gemini-helium') && sel.innerHTML.includes('gemini-4-hydrogen') && sel.innerHTML.includes('gemini-4-neon') && sel.innerHTML.includes('gemini-4-carbon'),
+    'モデル選択に Helium/Hydrogen/Neon/Carbon がある');
+  ok(doc.querySelector('#ai-eff-chat') && doc.querySelector('#ai-eff-rep'), '会話用・レポート用の深さ選択がある');
+  ok(doc.querySelector('#ai-fetch-btn') && doc.querySelector('#ai-test-btn'), 'モデル問い合わせ・テスト送信ボタンがある');
+
+  /* 未編集で保存しても aiMt を進めない */
+  w.saveParent();
+  eq(St.aiMt, 0, 'AI設定を変えずに保存しても aiMt が進まない(同期上書き事故防止)');
+
+  /* Carbon を選ぶと xhigh / minimal が選択肢から消える */
+  w.openParent();
+  doc.querySelector('#ai-model-sel').value = 'gemini-4-carbon';
+  w.onAiModelChange();
+  const chatOpts = [...doc.querySelectorAll('#ai-eff-chat option')].map(o => o.value);
+  ok(!chatOpts.includes('xhigh') && !chatOpts.includes('minimal') && chatOpts.includes('high'),
+    'Carbon 選択時は非対応の xhigh/minimal を選択肢に出さない');
+
+  /* Neon + high にして保存 */
+  doc.querySelector('#ai-model-sel').value = 'gemini-4-neon';
+  w.onAiModelChange();
+  doc.querySelector('#ai-eff-chat').value = 'high';
+  doc.querySelector('#gm-key').value = 'AIza-parent-key';
+  w.saveParent();
+  eq(St.ai.model, 'gemini-4-neon', '選択したモデル(Neon)が保存される');
+  eq(St.ai.chatEffort, 'high', '選択した深さ(high)が保存される');
+  ok(St.aiMt > 0, '変更があったときだけ aiMt が更新される');
+
+  /* syncable と mergeState の可換性 */
+  const syn = w.syncable(St);
+  eq(syn.gemini, undefined, 'APIキーは同期ペイロードに含まれない');
+  eq(syn.ai.model, 'gemini-4-neon', 'モデル設定は同期ペイロードに含まれる');
+  const A = JSON.parse(JSON.stringify(St));
+  const B = JSON.parse(JSON.stringify(St));
+  B.gemini = { key: 'CHILD-KEY', model: 'gemini-helium' };
+  B.ai = { model: 'gemini-4-hydrogen', chatEffort: 'low', reportEffort: 'medium' };
+  B.aiMt = A.aiMt + 1000;
+  const mab = w.mergeState(A, B);
+  const mba = w.mergeState(B, A);
+  eq(mab.ai.model, 'gemini-4-hydrogen', '新しい aiMt のモデル設定が勝つ');
+  eq(mba.ai.model, 'gemini-4-hydrogen', 'mergeState(A,B) と mergeState(B,A) で ai が可換');
+  eq(mab.gemini.key, 'AIza-parent-key', 'A側のローカルAPIキーは維持される');
+  eq(mba.gemini.key, 'CHILD-KEY', 'B側のローカルAPIキーは維持される');
+
+  /* (3) Googleモデル問い合わせ & テスト送信 */
+  w.openParent();
+  let lastFetchUrl = '', lastFetchBody = null;
+  w.fetch = async (url, opt) => {
+    lastFetchUrl = String(url);
+    lastFetchBody = opt && opt.body ? JSON.parse(opt.body) : null;
+    if (lastFetchUrl.includes('/models?')) {
+      return {
+        ok: true, status: 200,
+        json: async () => ({
+          models: [
+            { name: 'models/gemini-4.5-future', displayName: 'Gemini 4.5 Future', supportedGenerationMethods: ['generateContent'] },
+            { name: 'models/gemini-embedding-2', displayName: 'Embedding', supportedGenerationMethods: ['embedContent'] },
+            { name: 'models/gemini-3.8-flash-tts', displayName: 'TTS', supportedGenerationMethods: ['generateContent'] },
+          ],
+        }),
+      };
+    }
+    return {
+      ok: true, status: 200,
+      json: async () => ({
+        candidates: [{
+          finishReason: 'STOP',
+          content: { parts: [{ thought: true, text: 'ひみつの思考' }, { text: 'OK' }] },
+        }],
+      }),
+    };
+  };
+  await w.fetchAiModels();
+  ok(doc.querySelector('#ai-model-sel').innerHTML.includes('gemini-4.5-future'), '問い合わせで取得した新モデルがプルダウンに出る');
+  ok(!doc.querySelector('#ai-model-sel').innerHTML.includes('gemini-embedding-2'), '非チャット用モデル(embedding)は除外される');
+  ok(!doc.querySelector('#ai-model-sel').innerHTML.includes('gemini-3.8-flash-tts'), '音声専用モデル(tts)は除外される');
+
+  await w.testAiSettings();
+  ok(doc.querySelector('#ai-test-res').textContent.includes('つながりました'), '保存→即時テスト送信で成功表示が出る');
+  eq(lastFetchBody.generationConfig.thinkingConfig.thinkingLevel, 'high', '設定した thinkingLevel がAPIリクエストに載る');
+  eq(errors.length, 0, 'parent AI UI & sync: runtime errors: none');
+  w.close();
+}
+{
+  /* (4) チャット画面: 20往復・差分追記・スクロール位置と入力中テキストの維持・同期耐性・思考除去・429手動リトライ */
+  const { w, errors } = boot();
+  const doc = w.document;
+  const St = w.eval('S');
+  St.gemini.key = 'AIza-chat-test';
+  const p = w.P();
+  const now = Date.now();
+  for (let i = 0; i < 40; i++) {
+    p.chat.push({ id: 'cm-init-' + i, r: i % 2 === 0 ? 'user' : 'model', t: 'テスト会話 ' + i, ts: now - (40 - i) * 1000 });
+  }
+  w.closeModal();
+  w.go('ai');
+  ok(doc.body.classList.contains('mode-ai'), 'AI相棒タブでは mode-ai クラスが付く');
+  const logEl = doc.querySelector('#chat-log');
+  ok(logEl && logEl.querySelectorAll('.msg').length === 40, '20往復(40件)が描画される');
+
+  /* スクロール位置を途中(上の方を読み返し中)に固定するモック */
+  Object.defineProperty(logEl, 'scrollHeight', { value: 2000, configurable: true });
+  Object.defineProperty(logEl, 'clientHeight', { value: 500, configurable: true });
+  logEl.scrollTop = 200;
+
+  /* かぞく同期が来てもDOMを作り直さず、スクロール位置と入力中テキストを保つ */
+  const ta = doc.querySelector('#chat-in');
+  ta.value = 'いま書いている途中の質問';
+  const rem = JSON.parse(JSON.stringify(w.syncable(St)));
+  rem.profiles.sora.chat.push({ id: 'cm-sync-1', r: 'model', t: '別端末から届いたメッセージ', ts: now + 5000 });
+  w.syncOnRemote({ state: w.stableStr(rem) });
+  ok(doc.querySelector('#chat-log') === logEl, 'かぞく同期を受信しても #chat-log DOM を作り直さない');
+  eq(doc.querySelector('#chat-in').value, 'いま書いている途中の質問', 'かぞく同期を受信しても入力途中の文字が消えない');
+  eq(logEl.scrollTop, 200, '上を読み返し中の同期受信で勝手に一番下に飛ばない');
+  ok(doc.querySelector('#chat-jump').classList.contains('show'), '上を読み返し中に新着が来たら「⬇ あたらしいメッセージ」ボタンが出る');
+  ok(logEl.innerHTML.includes('別端末から届いたメッセージ'), '同期で増えたメッセージは末尾に追記される');
+
+  /* 送信中に下書きを書き始めても、返事到着で消えない + 思考パーツ除去 */
+  let resolveReply;
+  let fetchCount = 0;
+  let fetchedModels = [];
+  w.fetch = (url) => {
+    fetchCount++;
+    fetchedModels.push(String(url));
+    return new Promise(res => { resolveReply = res; });
+  };
+  ta.value = '分数の足し算おしえて';
+  const sendP = w.sendChat();
+  await sleep(10);
+  ok(doc.querySelector('#chat-log') === logEl, '送信しても #chat-log DOM を作り直さない');
+  ok(doc.querySelector('#chat-typing-bubble'), '返事待ち中はタイピング吹き出しが出る');
+  ok(doc.querySelector('#chat-send').disabled, '返事待ち中は送信ボタンが無効になる(二重送信防止)');
+  ta.value = 'つぎに聞きたいこと'; // 待っている間に次を書き始める
+  logEl.scrollTop = 300; // 待っている間に上を読み返す
+  resolveReply({
+    ok: true, status: 200,
+    json: async () => ({
+      candidates: [{
+        finishReason: 'STOP',
+        content: { parts: [{ thought: true, text: '内部の思考プロセス' }, { text: '分母をそろえよう！' }] },
+      }],
+    }),
+  });
+  await sendP;
+  ok(!doc.querySelector('#chat-typing-bubble'), '返事が来たらタイピング吹き出しが消える');
+  ok(!doc.querySelector('#chat-send').disabled, '返事が来たら送信ボタンが再び押せる');
+  eq(doc.querySelector('#chat-in').value, 'つぎに聞きたいこと', '返事が来ても待機中に打った文字が消えない');
+  eq(logEl.scrollTop, 300, '返事到着時に上を読み返していれば勝手に飛ばない');
+  ok(logEl.innerHTML.includes('分母をそろえよう！'), '返事の本文が表示される');
+  ok(!logEl.innerHTML.includes('内部の思考プロセス'), '思考パーツ(thought:true)は本文に混ざらない');
+
+  /* 429エラー時は自動再送せず、ボタン操作で Hydrogen に切り替え再送できる */
+  fetchCount = 0; fetchedModels = [];
+  w.fetch = async (url) => {
+    fetchCount++;
+    fetchedModels.push(String(url));
+    if (String(url).includes('gemini-4-hydrogen')) {
+      return { ok: true, status: 200, json: async () => ({ candidates: [{ finishReason: 'STOP', content: { parts: [{ text: 'Hydrogenで答えたよ' }] } }] }) };
+    }
+    return { ok: false, status: 429, json: async () => ({ error: { code: 429, message: 'Resource exhausted' } }) };
+  };
+  await w.sendChat('もうひとつ質問');
+  eq(fetchCount, 1, '429エラー時に自動で再送しない(ユーザー操作起点)');
+  const errEl = logEl.querySelector('.msg.ai.err');
+  ok(errEl && errEl.innerHTML.includes('Hydrogenでもういちど') && errEl.innerHTML.includes('くわしい情報'),
+    '429エラー時に展開可能な詳細と「Hydrogenでもういちど」ボタンが出る');
+  const errId = errEl.getAttribute('data-mid');
+  await w.retryChat(errId, 'gemini-4-hydrogen');
+  eq(fetchCount, 2, 'リトライボタンを押したときだけ再送される');
+  ok(fetchedModels[1].includes('gemini-4-hydrogen'), 'ボタン指定どおり Hydrogen で再送される');
+  ok(logEl.innerHTML.includes('Hydrogenで答えたよ'), '再送の返事が追記される');
+  eq(errors.length, 0, 'chat v32: runtime errors: none');
+  w.close();
+}
+
 /* ---------- 6. リリース規約(6ファイル構成 + バージョン同時更新) ---------- */
 console.log('\n[6] リリース規約');
 {
